@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Free Snow Plowing Request Preview | Account Trader</title><link href="../styles.css" rel="stylesheet"/></head><body><header><div class="brand"><span class="arrow">⇄</span> ACCOUNT <b>TRADER</b></div><div class="tagline">BUY • SELL • TRADE</div><nav><a href="/index.html">Home</a><a href="/plowing/">Snow Plowing</a><a href="/landscaping/">Landscaping</a><a href="/post-account.html">Post an Account</a><a href="/about.html">About Us</a></nav></header><main>
+<h1>Free Snow Plowing Request</h1>
+<p>See what a homeowner's free service request will look like. This is a preview only — it is not posted or sent.</p>
+<form class="card search-panel" id="requestForm">
+<label for="town">Town</label>
+<input autocomplete="address-level2" id="town" maxlength="80" placeholder="Example: Bristol" required="" type="text"/>
+<label for="service">Snow plowing service</label>
+<select id="service" required="">
+<option value="driveway">Driveway plowing</option><option value="seasonal">Seasonal plowing</option><option value="onetime">One-time snow removal</option><option value="commercial">Commercial lot plowing</option><option value="walkways">Sidewalk / walkway clearing</option><option value="other">Other snow removal</option>
+</select>
+<label for="requestDetails">Describe what you need (optional)</label>
+<textarea id="requestDetails" maxlength="1500" placeholder="Describe the job without including your full address, phone number, or other personal information." rows="4"></textarea>
+<button type="submit">Preview Request</button>
+<p class="muted">No request data is transmitted or saved. A secure posting service must be connected before launch.</p>
+</form>
+<section aria-live="polite" class="note" hidden="" id="preview"></section>
+</main><footer><a href="/about.html">About Us</a><a href="/mission.html">Our Mission</a><a href="/contact.html">Contact Us</a><a href="/faq.html">FAQ</a><a href="/terms.html">Terms of Service</a><a href="/privacy.html">Privacy Policy</a><div>© 2026 Account Trader. All rights reserved.</div></footer><script>
+const params=new URLSearchParams(location.search);
+const town=params.get('town')||'';
+const service=params.get('service')||'';
+const input=document.getElementById('town');
+if(town)input.value=town.slice(0,80);
+const select=document.getElementById('service');
+if([...select.options].some(o=>o.value===service))select.value=service;
+document.getElementById('requestForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const box=document.getElementById('preview');
+  box.replaceChildren();
+  const header=document.createElement('strong');header.textContent='PREVIEW ONLY — NOT POSTED';box.append(header);
+  for(const line of [select.selectedOptions[0].textContent+' • '+input.value.trim()+', CT',document.getElementById('requestDetails').value.trim()||'No additional details provided','This request has not been sent or saved.']){
+    const para=document.createElement('p');para.textContent=line;box.append(para);
+  }
+  box.hidden=false;box.scrollIntoView({behavior:'smooth'});
+});
+</script></body></html>

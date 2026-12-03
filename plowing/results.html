@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Contractor Search Results | Account Trader</title><link href="../styles.css" rel="stylesheet"/></head><body><header><div class="brand"><span class="arrow">⇄</span> ACCOUNT <b>TRADER</b></div><div class="tagline">BUY • SELL • TRADE</div><nav><a href="/index.html">Home</a><a href="/plowing/">Snow Plowing</a><a href="/landscaping/">Landscaping</a><a href="/post-account.html">Post an Account</a><a href="/about.html">About Us</a></nav></header><main>
+<h1 id="title">Snow Plowing Contractors</h1>
+<p id="searchSummary">Contractor search results will appear here when the marketplace database is connected.</p>
+<section aria-live="polite" class="card">
+<h2>Contractor directory not connected yet</h2>
+<p>There are no live contractor profiles to search at this stage. This does not mean that no contractors operate in your town.</p>
+<p>Once profiles are available, this page will show contractors matching the selected town and service.</p>
+<div class="actions"><a class="button" href="/plowing/request.html" id="requestLink">Preview a Free Service Request</a><a class="button outline" href="/plowing/homeowners.html">Change Search</a></div>
+<p class="muted">A request preview is not posted or sent to contractors.</p>
+</section>
+</main><footer><a href="/about.html">About Us</a><a href="/mission.html">Our Mission</a><a href="/contact.html">Contact Us</a><a href="/faq.html">FAQ</a><a href="/terms.html">Terms of Service</a><a href="/privacy.html">Privacy Policy</a><div>© 2026 Account Trader. All rights reserved.</div></footer><script>
+const params=new URLSearchParams(location.search);
+const town=params.get('town')||'';
+const service=params.get('service')||'';
+const serviceNames={driveway:'Driveway plowing',seasonal:'Seasonal plowing',onetime:'One-time snow removal',commercial:'Commercial lot plowing',walkways:'Sidewalk / walkway clearing',other:'Other snow removal'};
+const serviceName=Object.hasOwn(serviceNames,service)?serviceNames[service]:'Snow plowing';
+if(town){document.getElementById('title').textContent=`${serviceName} in ${town}, CT`;document.getElementById('searchSummary').textContent=`Search selection: ${serviceName} • ${town}, Connecticut.`;}
+const requestUrl=new URL('/plowing/request.html',location.origin);
+if(town)requestUrl.searchParams.set('town',town);
+if(Object.hasOwn(serviceNames,service))requestUrl.searchParams.set('service',service);
+document.getElementById('requestLink').href=requestUrl.pathname+requestUrl.search;
+</script></body></html>

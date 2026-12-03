@@ -1,0 +1,18 @@
+ACCOUNT TRADER — DECEMBER 2, 2026 UPDATE
+
+This package contains the full current website plus these updates:
+- Homepage and Explore Services: navy headings, no trailing arrows or Planned Category labels.
+- Incomplete categories are visible but not clickable (no dead links).
+- Snow Plowing: Homeowners and Contractors cards keep their layout with facing green arrows and Continue buttons.
+- Homeowners: town and service selectors, Search Contractors button.
+- New plowing/results.html: honest search preview; real listings need a database.
+- New plowing/request.html: safe free-request preview; nothing is sent or saved.
+- Contractors: keep browsing and posting preview; pre-select snow plowing.
+
+UPLOAD TO GITHUB:
+1. Make a backup of the existing repository files or download the repository ZIP first.
+2. Extract this ZIP on your computer.
+3. In the existing GitHub repository, upload the CONTENTS (files and folders), not the ZIP file itself. Preserve the plowing/ and landscaping/ folders.
+4. Commit the changes, then reload the website after GitHub Pages finishes deploying.
+
+WARNING: This is not yet a production marketplace. No database, user accounts, real contractor directory, or working homeowner submission system is connected. The forms and results pages are clearly labeled as previews.
