@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Account Trader Database Test</title>
+</head>
+<body>
+  <h1>Account Trader Database Test</h1>
+
+  <p>Supabase Project URL:</p>
+  <input id="url" size="50">
+
+  <p>Supabase Publishable Key:</p>
+  <input id="key" size="50">
+
+  <p><button onclick="testConnection()">
+    Test Connection
+  </button></p>
+
+  <pre id="result"></pre>
+
+  <script>
+    async function testConnection() {
+      const url = document.getElementById('url').value.trim();
+      const key = document.getElementById('key').value.trim();
+      const result = document.getElementById('result');
+
+      try {
+        if (!key.startsWith('sb_publishable_')) {
+          throw new Error('Use your publishable key only.');
+        }
+
+        const response = await fetch(
+          url.replace(/\/$/, '') +
+          '/rest/v1/Contractor_listings?select=id,status',
+          { headers: { apikey: key } }
+        );
+
+        if (!response.ok) {
+          throw new Error(await response.text());
+        }
+
+        const data = await response.json();
+        result.textContent =
+          'Connection successful!\n' +
+          JSON.stringify(data, null, 2);
+      } catch (error) {
+        result.textContent = 'Error: ' + error.message;
+      }
+    }
+  </script>
+</body>
+</html>
