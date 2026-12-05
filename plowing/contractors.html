@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Snow Plowing Contractor Marketplace | Account Trader</title><link href="../styles.css" rel="stylesheet"/></head><body><header><div class="brand"><span class="arrow">⇄</span> ACCOUNT <b>TRADER</b></div><div class="tagline">BUY • SELL • TRADE</div><nav><a href="/index.html">Home</a><a href="/plowing/">Snow Plowing</a><a href="/landscaping/">Landscaping</a><a href="/post-account.html">Post an Account</a><a href="/about.html">About Us</a></nav></header><main><h1>Snow Plowing Accounts</h1><p>Browse approved snow-plowing accounts available for sale or trade.</p><div class="actions"><a class="button" href="/post-account.html?service=Snow%20Plowing">Post an Account</a><a class="button" href="/plowing/homeowner-requests.html">Browse Homeowner Requests</a></div><section aria-live="polite"><h2>Listings</h2><p id="listing-status">Loading approved listings…</p><div id="listings" class="grid"></div><p class="muted">Exact house numbers and customer contact information must not be included in public listings.</p></section></main><footer><a href="/about.html">About Us</a><a href="/mission.html">Our Mission</a><a href="/contact.html">Contact Us</a><a href="/faq.html">FAQ</a><a href="/terms.html">Terms of Service</a><a href="/privacy.html">Privacy Policy</a><div>© 2026 Account Trader. All rights reserved.</div></footer><script>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Snow Plowing Contractor Marketplace | Account Trader</title><link href="../styles.css" rel="stylesheet"/></head><body><header><div class="brand"><span class="arrow">⇄</span> ACCOUNT <b>TRADER</b></div><div class="tagline">BUY • SELL • TRADE</div><nav><a href="/index.html">Home</a><a href="/plowing/">Snow Plowing</a><a href="/landscaping/">Landscaping</a><a href="/post-account.html">Post an Account</a><a href="/about.html">About Us</a></nav></header><main><h1>Snow Plowing Accounts</h1><p>Browse approved snow-plowing accounts available for sale or trade.</p><div class="actions"><a class="button" href="/post-account.html?service=Snow%20Plowing">Post an Account</a><a class="button" href="/plowing/homeowner-requests.html">Browse Homeowner Requests</a></div><div class="card search-panel" id="locationFilters"><label for="state">State</label><select id="state" disabled><option>Loading states…</option></select><label for="townSearch">Search towns</label><input id="townSearch" placeholder="Filter towns by name"><label for="town">Town</label><select id="town" disabled><option>Loading towns…</option></select><p id="locationStatus" aria-live="polite">Loading locations…</p><label for="radius">Search radius</label><select id="radius"><option value="0">Selected town only</option><option value="10">10 miles</option><option value="25">25 miles</option><option value="50">50 miles</option><option value="100">100 miles</option><option value="all">All locations</option></select><button type="button" id="applyLocation">Apply filters</button><p class="muted">Radius uses approximate straight-line distance. Older listings without a state are treated as Connecticut.</p></div><section aria-live="polite"><h2>Listings</h2><p id="listing-status">Loading approved listings…</p><div id="listings" class="grid"></div><p class="muted">Exact house numbers and customer contact information must not be included in public listings.</p></section></main><footer><a href="/about.html">About Us</a><a href="/mission.html">Our Mission</a><a href="/contact.html">Contact Us</a><a href="/faq.html">FAQ</a><a href="/terms.html">Terms of Service</a><a href="/privacy.html">Privacy Policy</a><div>© 2026 Account Trader. All rights reserved.</div></footer><script src="/locations.js"></script><script>
 const endpoint = new URL('https://vugqjoebqvnoqwrdhhnp.supabase.co/rest/v1/Contractor_listings');
 endpoint.search = new URLSearchParams({select:'id,towns_served,services_offered,listing_type,description,status',status:'eq.published',services_offered:'ilike.*snow plowing*',order:'created_at.desc'}).toString();
 const statusText = document.getElementById('listing-status');
@@ -11,12 +11,14 @@ function add(parent, tag, value, className) {
   parent.append(node);
   return node;
 }
+let geo=[];
+function matches(value){const state=document.getElementById('state').value,town=document.getElementById('town').value,radiusValue=document.getElementById('radius').value,radius=Number(radiusValue); if(radiusValue==='all'||!state)return true; const label=(value||'').includes(',')?value:value+', CT'; if(!town)return label.endsWith(', '+state); if(!radius)return label===town; const find=x=>geo.find(r=>r.town_name+', '+r.state_code===x); const a=find(town),b=find(label); if(!a||!b)return false; const rad=x=>x*Math.PI/180; const h=Math.sin(rad(b.latitude-a.latitude)/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(rad(b.longitude-a.longitude)/2)**2; return 3958.8*2*Math.asin(Math.sqrt(Math.min(1,h)))<=radius;}
 async function loadListings() {
   try {
     const response = await fetch(endpoint, {headers:{apikey:'sb_publishable__3GV7qgvnHrSRQhWQnDbeg_Sxc8GECb'},cache:'no-store'});
     if (!response.ok) throw new Error('HTTP '+response.status);
     const rows = await response.json();
-    const approved = rows.filter(row => row.status === 'published');
+    const approved = rows.filter(row => row.status === 'published' && matches(row.towns_served));
     listings.replaceChildren();
     for (const row of approved) {
       const card = add(listings,'article','','card');
@@ -33,5 +35,6 @@ async function loadListings() {
     console.error('Marketplace listing request failed:',error);
   }
 }
-loadListings();
+setupLocations(document.getElementById('locationFilters'),true).then(rows=>{geo=rows;loadListings();}).catch(()=>{statusText.textContent='Location data unavailable. Refresh to retry.';});
+document.getElementById('applyLocation').addEventListener('click',()=>{if(geo.length)loadListings();});
 </script></body></html>
