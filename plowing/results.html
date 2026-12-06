@@ -16,7 +16,8 @@ const town=params.get('town')||'';
 const service=params.get('service')||'';
 const serviceNames={driveway:'Driveway plowing',seasonal:'Seasonal plowing',onetime:'One-time snow removal',commercial:'Commercial lot plowing',walkways:'Sidewalk / walkway clearing',other:'Other snow removal'};
 const serviceName=Object.hasOwn(serviceNames,service)?serviceNames[service]:'Snow plowing';
-if(town){document.getElementById('title').textContent=`${serviceName} in ${town}, CT`;document.getElementById('searchSummary').textContent=`Search selection: ${serviceName} • ${town}, Connecticut.`;}
+const locationName=town && !/, (CT|ME|MA|NH|RI|VT)$/.test(town)?town+', CT':town;
+if(town){document.getElementById('title').textContent=`${serviceName} in ${locationName}`;document.getElementById('searchSummary').textContent=`Search selection: ${serviceName} • ${locationName}.`;}
 const requestUrl=new URL('/plowing/request.html',location.origin);
 if(town)requestUrl.searchParams.set('town',town);
 if(Object.hasOwn(serviceNames,service))requestUrl.searchParams.set('service',service);
