@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Free Snow Plowing Request | Account Trader</title><link href="../styles.css" rel="stylesheet"/><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script></head><body><header><div class="brand"><span class="arrow">⇄</span> ACCOUNT <b>TRADER</b></div><div class="tagline">BUY • SELL • TRADE</div><nav><a href="/index.html">Home</a><a href="/plowing/">Snow Plowing</a><a href="/landscaping/">Landscaping</a><a href="/post-account.html">Post an Account</a><a href="/about.html">About Us</a></nav></header><main>
+<h1>Free Snow Plowing Request</h1>
+<p>TEST MODE — Use fictional listing details and an email you control. Requests are saved for approval.</p>
+<form class="card search-panel" id="requestForm">
+<label for="state">State</label><select id="state" required disabled><option>Loading states…</option></select><label for="townSearch">Search towns</label><input id="townSearch" placeholder="Filter towns by name"><label for="town">Town</label><select id="town" required disabled><option>Loading towns…</option></select><p id="locationStatus" aria-live="polite">Loading locations…</p>
+<label for="service">Snow plowing service</label>
+<select id="service" required="">
+<option value="driveway">Driveway plowing</option><option value="seasonal">Seasonal plowing</option><option value="onetime">One-time snow removal</option><option value="commercial">Commercial lot plowing</option><option value="walkways">Sidewalk / walkway clearing</option><option value="other">Other snow removal</option>
+</select>
+<label for="requestDetails">Describe what you need (optional)</label>
+<textarea id="requestDetails" maxlength="1500" placeholder="Describe the job without including your full address, phone number, or other personal information." rows="4"></textarea>
+<label for="privateEmail">Private contact email</label><input id="privateEmail" type="email" required maxlength="254" autocomplete="email"><p class="muted">Your email is stored privately and is not displayed in listings. Use an email you control for testing.</p><div class="cf-turnstile" data-sitekey="0x4AAAAAAGi9mCv84YeYt4bQ"></div><button type="submit">Submit Test Request</button>
+<p class="muted">Requests are saved as pending. Do not enter personal information in the description.</p>
+</form>
+<section aria-live="polite" class="note" hidden="" id="preview"></section>
+</main><footer><a href="/about.html">About Us</a><a href="/mission.html">Our Mission</a><a href="/contact.html">Contact Us</a><a href="/faq.html">FAQ</a><a href="/terms.html">Terms of Service</a><a href="/privacy.html">Privacy Policy</a><div>© 2026 Account Trader. All rights reserved.</div></footer><script src="/locations.js"></script><script>
+const params=new URLSearchParams(location.search);
+const town=params.get('town')||'';
+const service=params.get('service')||'';
+const input=document.getElementById('town');
+setupLocations(document.getElementById('requestForm')).catch(console.error);
+const select=document.getElementById('service');
+if([...select.options].some(o=>o.value===service))select.value=service;
+document.getElementById('requestForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const box=document.getElementById('preview');
+  const button=event.currentTarget.querySelector('button');
+  if(!input.value.trim()) return;
+  const token=window.turnstile?.getResponse(); if(!token){alert('Please complete the security verification.');return;}
+  button.disabled=true; box.hidden=false; box.textContent='Submitting test request…';
+  try {
+    const response=await fetch('https://vugqjoebqvnoqwrdhhnp.supabase.co/functions/v1/submit-listing',{method:'POST',headers:{apikey:'sb_publishable__3GV7qgvnHrSRQhWQnDbeg_Sxc8GECb','Content-Type':'application/json'},body:JSON.stringify({source:'homeowner',email:document.getElementById('privateEmail').value.trim(),token,listing:{town:input.value.trim(),service_requested:select.selectedOptions[0].textContent,description:document.getElementById('requestDetails').value.trim() || 'No additional details provided.'}})});
+    const result=await response.json(); if(!response.ok || !result.success) throw new Error(result.error || 'Submission failed');
+    box.textContent='Test homeowner request saved successfully as pending. It is not published.';
+  } catch(error){box.textContent='Submission failed: '+error.message;}
+  finally {window.turnstile?.reset();button.disabled=false;}
+});
+</script></body></html>
