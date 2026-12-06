@@ -11,11 +11,12 @@ form.addEventListener('submit', async e => {
  const button = form.querySelector('button[type=submit]');
  const rate = document.querySelector('input[name=rate]:checked').value;
  const payload = {business_name:'TEST — Account Trader', towns_served:v('town'), services_offered:v('service'), listing_type:sell.checked && trade.checked ? 'Sell / Trade' : sell.checked ? 'Sell' : 'Trade', description:[ 'TEST ONLY', 'Street: '+v('street'), 'Account type: '+v('type'), 'Accounts: '+v('count'), sell.checked ? 'Asking price: $'+v('asking') : '', 'Customer pricing: '+rate, v('customerPay') ? 'Customer payment: $'+v('customerPay') : '', 'Details: '+v('details') ].filter(Boolean).join('\n'), status:'pending'};
+ const token=window.turnstile?.getResponse(); if(!token){alert('Please complete the security verification.');return;}
  button.disabled=true; out.hidden=false; out.textContent='Submitting test listing…';
  try {
- const response=await fetch('https://vugqjoebqvnoqwrdhhnp.supabase.co/rest/v1/Contractor_listings', {method:'POST', headers:{apikey:'sb_publishable__3GV7qgvnHrSRQhWQnDbeg_Sxc8GECb','Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});
- if(!response.ok) throw new Error(await response.text());
+ const response=await fetch('https://vugqjoebqvnoqwrdhhnp.supabase.co/functions/v1/submit-listing', {method:'POST',headers:{apikey:'sb_publishable__3GV7qgvnHrSRQhWQnDbeg_Sxc8GECb','Content-Type':'application/json'},body:JSON.stringify({source:'contractor',email:v('privateEmail'),listing:payload,token})});
+ const result=await response.json(); if(!response.ok || !result.success) throw new Error(result.error || 'Submission failed');
  out.textContent='Test listing saved successfully as pending. It is not published.';
  } catch(error) {out.textContent='Submission failed: '+error.message;}
- finally {button.disabled=false;out.scrollIntoView({behavior:'smooth'});}
+ finally {window.turnstile?.reset();button.disabled=false;out.scrollIntoView({behavior:'smooth'});}
 });
