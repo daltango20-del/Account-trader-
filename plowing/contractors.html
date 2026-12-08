@@ -1,9 +1,23 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Snow Plowing Contractor Marketplace | Account Trader</title><link href="../styles.css" rel="stylesheet"/></head><body><header><div class="brand"><span class="arrow">⇄</span> ACCOUNT <b>TRADER</b></div><div class="tagline">BUY • SELL • TRADE</div><nav><a href="/index.html">Home</a><a href="/plowing/">Snow Plowing</a><a href="/landscaping/">Landscaping</a><a href="/post-account.html">Post an Account</a><a href="/about.html">About Us</a></nav></header><main><h1>Snow Plowing Accounts</h1><p>Browse approved snow-plowing accounts available for sale or trade.</p><div class="actions"><a class="button" href="/post-account.html?service=Snow%20Plowing">Post an Account</a><a class="button" href="/plowing/homeowner-requests.html">Browse Homeowner Requests</a></div><div class="card search-panel" id="locationFilters"><label for="state">State</label><select id="state" disabled><option>Loading states…</option></select><label for="townSearch">Search towns</label><input id="townSearch" placeholder="Filter towns by name"><label for="town">Town</label><select id="town" disabled><option>Loading towns…</option></select><p id="locationStatus" aria-live="polite">Loading locations…</p><label for="radius">Search radius</label><select id="radius"><option value="0">Selected town only</option><option value="10">10 miles</option><option value="25">25 miles</option><option value="50">50 miles</option><option value="100">100 miles</option><option value="all">All locations</option></select><button type="button" id="applyLocation">Apply filters</button><p class="muted">Radius uses approximate straight-line distance. Older listings without a state are treated as Connecticut.</p></div><section aria-live="polite"><h2>Listings</h2><p id="listing-status">Loading approved listings…</p><div id="listings" class="grid"></div><p class="muted">Exact house numbers and customer contact information must not be included in public listings.</p></section></main><footer><a href="/about.html">About Us</a><a href="/mission.html">Our Mission</a><a href="/contact.html">Contact Us</a><a href="/faq.html">FAQ</a><a href="/terms.html">Terms of Service</a><a href="/privacy.html">Privacy Policy</a><div>© 2026 Account Trader. All rights reserved.</div></footer><script src="/locations.js"></script><script>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Snow Plowing Contractor Marketplace | Account Trader</title><link href="../styles.css" rel="stylesheet"/><style>
+#listings .card .listing-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#listings .card .listing-heading h3{margin:0;min-width:0;overflow-wrap:anywhere}
+.status-group{display:flex;gap:4px;align-items:center;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.transaction-status{display:inline-block;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;border:1px solid currentColor; background:white}
+.transaction-status.available{color:#205b37;background:#f4faf5;border-color:#bedac7}
+.transaction-status.pending_sale{color:#514500;background:#fffde5;border-color:#d9cc53}
+.transaction-status.completed{color:#a12d36;background:#fff7f7;border-color:#e4bfc2}
+.transaction-status.available.active{background:#20764a;color:#fff;border-color:#20764a}
+.transaction-status.pending_sale.active{background:#ffeb3b;color:#302900;border-color:#b3a000}
+.transaction-status.completed.active{background:#a12d36;color:#fff;border-color:#a12d36}
+.transaction-status.active{box-shadow:0 0 0 1px currentColor}
+.status-unknown{font-size:11px;color:#475467}
+</style></head><body><header><div class="brand"><span class="arrow">⇄</span> ACCOUNT <b>TRADER</b></div><div class="tagline">BUY • SELL • TRADE</div><nav><a href="/index.html">Home</a><a href="/plowing/">Snow Plowing</a><a href="/landscaping/">Landscaping</a><a href="/post-account.html">Post an Account</a><a href="/about.html">About Us</a></nav></header><main><h1>Snow Plowing Accounts</h1><p>Browse approved snow-plowing accounts for sale or trade, including accounts under agreement and completed transactions.</p><div class="actions"><a class="button" href="/post-account.html?service=Snow%20Plowing">Post an Account</a><a class="button" href="/plowing/homeowner-requests.html">Browse Homeowner Requests</a></div><div class="card search-panel" id="locationFilters"><label for="state">State</label><select id="state" disabled><option>Loading states…</option></select><label for="townSearch">Search towns</label><input id="townSearch" placeholder="Filter towns by name"><label for="town">Town</label><select id="town" disabled><option>Loading towns…</option></select><p id="locationStatus" aria-live="polite">Loading locations…</p><label for="radius">Search radius</label><select id="radius"><option value="0">Selected town only</option><option value="10">10 miles</option><option value="25">25 miles</option><option value="50">50 miles</option><option value="100">100 miles</option><option value="all">All locations</option></select><button type="button" id="applyLocation">Apply filters</button><p class="muted">Radius uses approximate straight-line distance. Older listings without a state are treated as Connecticut.</p></div><section aria-live="polite"><h2>Listings</h2><p id="listing-status">Loading approved listings…</p><div id="listings" class="grid"></div><p class="muted">Exact house numbers and customer contact information must not be included in public listings.</p></section></main><footer><a href="/about.html">About Us</a><a href="/mission.html">Our Mission</a><a href="/contact.html">Contact Us</a><a href="/faq.html">FAQ</a><a href="/terms.html">Terms of Service</a><a href="/privacy.html">Privacy Policy</a><div>© 2026 Account Trader. All rights reserved.</div></footer><script src="/locations.js"></script><script>
 const endpoint = new URL('https://vugqjoebqvnoqwrdhhnp.supabase.co/rest/v1/Contractor_listings');
-endpoint.search = new URLSearchParams({select:'id,towns_served,services_offered,listing_type,description,status',status:'eq.published',services_offered:'ilike.*snow plowing*',order:'created_at.desc'}).toString();
+endpoint.search = new URLSearchParams({select:'id,towns_served,services_offered,listing_type,description,status,transaction_status',status:'eq.published',services_offered:'ilike.*snow plowing*',order:'created_at.desc'}).toString();
 const statusText = document.getElementById('listing-status');
 const listings = document.getElementById('listings');
+const transactionLabels = {available:'Available',pending_sale:'Pending',sold:'Sold',traded:'Traded'};
 function add(parent, tag, value, className) {
   const node = document.createElement(tag);
   node.textContent = value ?? '';
@@ -22,15 +36,28 @@ async function loadListings() {
     listings.replaceChildren();
     for (const row of approved) {
       const card = add(listings,'article','','card');
-      add(card,'h3',row.services_offered || 'Snow Plowing');
+      const transaction = Object.prototype.hasOwnProperty.call(transactionLabels,row.transaction_status) ? row.transaction_status : 'unknown';
+      const heading = add(card,'div','','listing-heading');
+      add(heading,'h3',row.services_offered || 'Snow Plowing');
+      const group = add(heading,'div','','status-group');
+      group.setAttribute('role','group');
+      group.setAttribute('aria-label','Availability: '+(transactionLabels[transaction] || 'Unknown'));
+      for (const [value,label] of [['available','Available'],['pending_sale','Pending'],['completed','Sold / Traded']]) {
+        const active = value === 'completed' ? ['sold','traded'].includes(transaction) : transaction === value;
+        const pill = add(group,'span',label,'transaction-status '+value+(active?' active':''));
+        if(active) pill.setAttribute('aria-current','true');
+      }
+      if(transaction === 'unknown') add(group,'span','Status unknown','status-unknown');
       add(card,'p',row.towns_served || 'Town not specified');
       add(card,'span',row.listing_type || 'Account listing','badge trade');
       const details = add(card,'p',row.description || 'No additional details.');
       details.style.whiteSpace = 'pre-wrap';
       details.style.overflowWrap = 'anywhere';
+      if (transaction !== 'available') add(card,'p',transaction === 'unknown' ? 'Availability not confirmed.' : 'Not currently open for inquiries.','muted');
     }
     statusText.textContent = approved.length ? `${approved.length} approved listing(s)` : 'No approved snow-plowing listings yet.';
   } catch (error) {
+    listings.replaceChildren();
     statusText.textContent = 'Unable to load listings right now. Please refresh and try again.';
     console.error('Marketplace listing request failed:',error);
   }
